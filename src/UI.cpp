@@ -1,14 +1,17 @@
 #include "UI.h"
+#include "Globals.h"
 #include "HardwareSerial.h"
 
 int currentMinutes = 0;
+
+// EmbAJAXOutputDriver driver(&server); // Dont use, as this version of the web server is broken on ESP32 hardware. Replaced by custom driver for this project. Otherwise there is a Async version that exists.
 EmbAJAXOutputDriverWebServerClass server(80);
-// EmbAJAXOutputDriver driver(&server);
 BufferedOutputDriver driver(&server);
 long int starttime = 0;
 int currenttime = 0;
 int timepassed = 0;
 int timerduration = 0;
+
 
 bool relay_status = 0;
 
@@ -454,6 +457,9 @@ void updateUI() {
       Serial.println(G_Timer_Schedule[i]);
     }
     SaveValue_Bool("Schedule", G_Timer_Schedule, sizeof(G_Timer_Schedule));
+    for (int i = 0; i < 24; i++) {  // Update UI for current schedule
+    Set_schedule[i].setValue(G_Timer_Schedule[i] ? "✔️" : "❌");
+    }
     }
   
   
@@ -536,7 +542,7 @@ void Mode_1(){
     G_lastmode = G_CurrentMode;
     Serial.print("Selected mode: ");
     Serial.println(G_CurrentMode);
-    PinMode_Function(5, LOW);
+    PinMode_Function(G_Relay_Pin, LOW);
   }
 }
 
@@ -546,26 +552,22 @@ void Mode_2(){
     G_lastmode = G_CurrentMode;
     Serial.print("Selected mode: ");
     Serial.println(G_CurrentMode);
-    PinMode_Function(5, HIGH);
+    PinMode_Function(G_Relay_Pin, HIGH);
   }
 
 }
 
 void Mode_3(){
       status_Mode_submit.setValue("<br><h4>Current Mode: Automatic schedule</h4>", true);
-  // for (int i = 0; i < 24; i++) {  // Update UI for current schedule
-  //   Set_schedule[i].setValue(G_Timer_Schedule[i] ? "✔️" : "❌");
-  // }
-
-
-  // timerduration = 0;  // reset timer
-  // if (G_Timer_Schedule[currentHour]) {
-  //   PinMode_Function(5, HIGH);  // Turn relay ON
-  // } else {
-  //   PinMode_Function(5, LOW);  // Turn relay OFF
-  // }
+  timerduration = 0;  // reset timer
+  if (G_Timer_Schedule[G_TimeHours]) {
+    PinMode_Function(G_Relay_Pin, HIGH);  // Turn relay ON
+  } else {
+    PinMode_Function(G_Relay_Pin, LOW);  // Turn relay OFF
+  }
 }
 
 void Mode_4(){
   status_Mode_submit.setValue("<br><h4>Current Mode: Delayed Timer</h4>", true);
+  //Todo
 }

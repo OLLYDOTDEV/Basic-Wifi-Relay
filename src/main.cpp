@@ -10,24 +10,26 @@
 
 void setup() {
 
-Initalize_Hardware(5);
+Initalize_Hardware(G_Relay_Pin);
 
   // ClearState();  // Keep commented unless required [will clear set NVM keys]
   Initalize_ExistingNetwork();
 
   // LoadValue("Schedule",G_Timer_Schedule,sizeof(G_Timer_Schedule));
   LoadValue_Int("Mode",G_CurrentMode); // check functions supports int's
-  Initialize_UI();
+  LoadValue_Bool("Schedule",G_Timer_Schedule,sizeof(G_Timer_Schedule));
+
 
 }
 
 int seconds = 0;
 
 void loop() {
+  
   WebserverSubroutine();
 
   // Check the webserver is still working and also helps to save CPU cycles
-  // if (currentMinutes == 40) {
+  // if (G_TimeMinutes == 40) {
   //   WebServerTest();
   //   checkWiFi();
   // }

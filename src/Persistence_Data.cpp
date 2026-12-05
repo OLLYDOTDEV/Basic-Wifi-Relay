@@ -48,7 +48,7 @@ bool SaveValue_Bool(const char* Key,bool* Data, int Data_Size) { // Store Char a
     Serial.println("Storing Key pair to NVM storage");  
     Serial.print(Key);  
     Serial.print(" : ");  
-    Serial.print(*Data); 
+    Serial.println(*Data); 
   preferences.begin("ProgramData", false);                          // Open namespace "schedule"
   preferences.putBytes(Key, Data,Data_Size);  // Save schedule array
   if(preferences.isKey(Key) == false){

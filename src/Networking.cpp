@@ -98,6 +98,10 @@ void checkWiFi() {
 
     Serial.println("\nReconnected to WiFi");
   }
+wifi_power_t p = WiFi.getTxPower();
+Serial.print("TX power: ");
+Serial.print((int)p / 4.0);   // enum value is in units of 0.25 dBm
+Serial.println(" dBm");
 }
 
 void timestring(char* date_str) {
