@@ -15,7 +15,6 @@ int timerduration = 0;
 
 bool relay_status = 0;
 
-int WebErrorCount = 0;  // Variable to track the amount of web fails
 #define BUFLEN 10
 // Radio selector for mode select
 const char* modes[] = { "hidden", "Override - Off", "Override - On", "Automatic schedule", "Delayed Timer" };

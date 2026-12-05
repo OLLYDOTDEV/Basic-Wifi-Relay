@@ -9,6 +9,7 @@
 #include "Persistence_Data.h"
 
 void checkWiFi(char* ssid, char* password);
+int WebServerTest(int WebErrorCount);
 void timestring(char* date_str);
 int GetHours();
 int GetMinutes();

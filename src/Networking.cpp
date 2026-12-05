@@ -104,6 +104,35 @@ Serial.print((int)p / 4.0);   // enum value is in units of 0.25 dBm
 Serial.println(" dBm");
 }
 
+int WebServerTest(int WebErrorCount) {
+  Serial.println("Testing webserver status");
+
+  WiFiClient client;  // Create a WiFiClient object
+  HTTPClient http;
+  String serverAddress = "http://" + WiFi.localIP().toString() + "/";
+
+  http.begin(client, serverAddress);  // Use the new method with WiFiClient
+  int httpCode = http.GET();
+  http.end();
+
+  if (httpCode != HTTP_CODE_OK) {
+    Serial.println("Webserver Status: ERROR");
+    Serial.print("Unexpected HTTP code: ");
+    Serial.println(httpCode);
+    WebErrorCount = WebErrorCount + 1;
+    // // server.stop();
+    // // server.begin();
+    // delay(100);  // Give the server some time to start
+    // Serial.println("Webserver restarted");
+  } else {
+    Serial.println("Webserver Status: OK");
+  }
+  return WebErrorCount;
+}
+
+
+
+
 void timestring(char* date_str) {
   time_t utc = now();
   time_t local = TZ_NZ.toLocal(utc);

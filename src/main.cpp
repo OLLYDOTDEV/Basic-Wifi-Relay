@@ -20,9 +20,12 @@ Initalize_Hardware(G_Relay_Pin);
   LoadValue_Bool("Schedule",G_Timer_Schedule,sizeof(G_Timer_Schedule));
 
 
+  Initialize_UI();  // Start the webserver and asign update function
+
 }
 
 int seconds = 0;
+int WebErrorCount = 0;
 
 void loop() {
   
@@ -46,7 +49,7 @@ void loop() {
 
   }
 
-
+// WebErrorCount = WebServerTest(WebErrorCount);
 
 // Network connection
 
@@ -58,11 +61,6 @@ timestring(G_DateSting);
 G_TimeHours = GetHours();
 G_TimeMinutes = GetMinutes();
 G_TimeSeconds = GetSeconds();
-
-
-// web server 
-
-//WebserverSubroutine();
 
 
 // checkWiFi(); // 
