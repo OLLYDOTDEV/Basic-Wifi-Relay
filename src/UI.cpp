@@ -604,7 +604,46 @@ void Mode_4(){
   status_Mode_submit.setValue("<br><h4>Current Mode: Delayed Timer</h4>", true);
   //Todo
 
+  if (G_lastmode != G_CurrentMode) {  // execute code only once on mode switch
+    G_lastmode = G_CurrentMode;
+    Serial.print("Selected mode: ");
+    Serial.println(G_CurrentMode);
+    PinMode_Function(G_Relay_Pin, HIGH);
+  }
+
+    currenttime = millis();
+    timepassed = currenttime - starttime;
 
 
 
+    char formattedTime_remaining[9] = " ";
+    Remaining_Timer.setValue(formattedTime_remaining);
+
+    Remaining_Timer.setValue((const char*) formattedTime_remaining);
+
+    Remaining_Timer.setValue(formattedTime_remaining);
+    Remaining_Timer.setValue(strncpy(formattedTime_remaining,formattedTime_remaining,BUFLEN),true);
+
+
+    if (timepassed >= 1000 && timerduration != 0) {
+      starttime = millis();
+      Serial.print("Remaining duration: ");
+      Serial.println(formattedTime_remaining);
+
+
+      if (timerduration < 1000) {
+
+        timerduration = 0;  // provent int overflow
+      } else {
+        timerduration = timerduration - 1000;  // decress timer by 1 second
+      }
+    }
+
+    if (timerduration == 0) {
+      PinMode_Function(G_Relay_Pin, LOW);
+      Remaining_Timer.setValue("No Timer");
+
+    } else {
+      PinMode_Function(G_Relay_Pin, HIGH);
+    }
 }
