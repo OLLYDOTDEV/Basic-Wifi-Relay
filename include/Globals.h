@@ -3,7 +3,7 @@
 inline int G_Relay_Pin = 0;
 
 inline bool G_Timer_Schedule[24] {}; 
-inline char G_CurrentMode = 0;
+inline int G_CurrentMode = 0;
 
 inline int G_lastmode = 0;
 

@@ -105,9 +105,9 @@ bool LoadValue_Int(const char* Key,int Data) { // Retrieve Char array to NVM
     // Load schedule array from flash memory
     preferences.getInt(Key, Data);
     Serial.print("Key pair found and restored: ");  
-    Serial.println(Key);  
-    // Serial.print(" : ");  
-    // Serial.println(Data);  // Keep commented to prevent leaking password on boot.
+    Serial.print(Key);  
+    Serial.print(" : ");  
+    Serial.println(Data);  // Keep commented to prevent leaking password on boot.
   } else {
     Serial.print("Failed to load key ( ");
     Serial.print(Key);

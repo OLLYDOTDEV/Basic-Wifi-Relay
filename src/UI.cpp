@@ -21,6 +21,10 @@ const char* modes[] = { "hidden", "Override - Off", "Override - On", "Automatic 
 EmbAJAXRadioGroup<5> Radio_mode("mode", modes);
 
 EmbAJAXMomentaryButton m_button_Mode_submit("Submit_mode", "Submit mode");  // Timer set
+
+EmbAJAXMomentaryButton Restart_button("Restart_button", "Reboot MCU");  // Timer set
+
+
 EmbAJAXMutableSpan status_Mode_submit("mode_status");
 char status_Mode_submit_b[BUFLEN];
 
@@ -176,7 +180,6 @@ char input_time_duration_b[BUFLEN];
 const char* Timer_Array[] = { "10 minutes ", "30 minutes ", "1 hour", "3 hours", "6 hours", "12 hours" };
 EmbAJAXOptionSelect<6> Dropdown_Time("Time_Array", Timer_Array);
 
-EmbAJAXMutableSpan Relay_enabled_status("relay_status");
 EmbAJAXMutableSpan Current_time_status("Current_time");
 char Current_timeM_status_b[BUFLEN];
 char Current_timeH_status_b[BUFLEN];
@@ -404,11 +407,12 @@ MAKE_EmbAJAXPage(
   new EmbAJAXStatic("<br><h2>"),
   &Remaining_Timer,
   new EmbAJAXStatic("</h2></center>"),
+  
   // Page Footer
   new EmbAJAXStatic("<br><hr><center><table><tr><td>Connection status:</td><td text-align=\"Right\">"),
   new EmbAJAXConnectionIndicator(),
   new EmbAJAXStatic("</td><td>"),
-  &Relay_enabled_status,
+    &Restart_button,
   new EmbAJAXStatic("</td><td text-align=\"Right\"><span>    Timestamp: </span></td><td text-align=\"left\">"),
   &Current_time_status,
   new EmbAJAXStatic("</td></tr></center></table>"),
@@ -432,6 +436,7 @@ void Initialize_UI(){
 
 }
 
+bool First_update = 0; 
 void updateUI() {
 
   // update time UI element
@@ -441,7 +446,8 @@ void updateUI() {
 
   hours_contents.setVisible(G_CurrentMode == 3); 
 
- if (m_button_schedule_Set.status() == EmbAJAXMomentaryButton::Pressed) {
+ if (m_button_schedule_Set.status() == EmbAJAXMomentaryButton::Pressed || First_update == 0) {
+First_update = 1;
 
     Serial.println("Schedule submitted");
 
@@ -515,6 +521,11 @@ void updateUI() {
       SaveValue_Int("Mode", G_CurrentMode);
       status_Mode_submit.setValue(itoa(G_CurrentMode, status_Mode_submit_b, 10));
     } 
+
+ if (Restart_button.status() == EmbAJAXMomentaryButton::Pressed) {
+  Serial.println("Web Interface requested MCU reboot");
+  ESP.restart();
+ }
 }
 
 
