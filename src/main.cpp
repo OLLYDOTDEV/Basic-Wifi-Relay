@@ -56,7 +56,7 @@ void loop() {
 // Set current time
 
 
-timestring(G_DateSting);
+timestring(G_DateString);
 
 G_TimeHours = GetHours();
 G_TimeMinutes = GetMinutes();

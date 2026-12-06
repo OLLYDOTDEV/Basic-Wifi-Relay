@@ -181,6 +181,7 @@ const char* Timer_Array[] = { "10 minutes ", "30 minutes ", "1 hour", "3 hours",
 EmbAJAXOptionSelect<6> Dropdown_Time("Time_Array", Timer_Array);
 
 EmbAJAXMutableSpan Current_time_status("Current_time");
+EmbAJAXMutableSpan Relay_enabled_status("relay_status");
 char Current_timeM_status_b[BUFLEN];
 char Current_timeH_status_b[BUFLEN];
 EmbAJAXMutableSpan Remaining_Timer("Remaining_Timer_HH_MM");
@@ -331,6 +332,8 @@ MAKE_EmbAJAXPage(
   "    }\n"
   "    \n"
   "    table.footer td {\n"
+  "      display: table-cell;\n" /* Display cells side by side */
+  "        width: auto;\n"
   "        display: block;\n"
   "        width: 100%;\n"
   "        text-align: left;\n"
@@ -354,11 +357,6 @@ MAKE_EmbAJAXPage(
   "    font-size: 1.5em;\n" /* Adjusted to be similar to the schedule text size */
   "}\n"
 
-  "table.footer td {\n"
-  "    display: table-cell;\n" /* Display cells side by side */
-  "    width: auto;\n"
-  "}\n"
-
   "table.footer tr {\n"
   "    display: table-row;\n"
   "}\n"
@@ -373,10 +371,6 @@ MAKE_EmbAJAXPage(
   "    font-size: 1.4em;\n"       /* Match the size of the checkbox text */
   "    vertical-align: middle;\n" /* Vertically center the span */
   "}\n"
-
-
-
-
   "</style>",
   // Page Header
 
@@ -408,15 +402,17 @@ MAKE_EmbAJAXPage(
   &Remaining_Timer,
   new EmbAJAXStatic("</h2></center>"),
 
-  // Page Footer
-  new EmbAJAXStatic("<br><hr><center><table><tr><td>Connection status:</td><td text-align=\"Right\">"),
-  new EmbAJAXConnectionIndicator(),
-  new EmbAJAXStatic("</td><td>"),
-    &Restart_button,
-  new EmbAJAXStatic("</td><td text-align=\"Right\"><span>    Timestamp: </span></td><td text-align=\"left\">"),
-  &Current_time_status,
-  new EmbAJAXStatic("</td></tr></center></table>"),
-  new EmbAJAXStatic(
+// Page Footer
+new EmbAJAXStatic("<br><hr><center><table class=\"footer\"><tr><td>Connection status:</td><td>"),
+new EmbAJAXConnectionIndicator(),
+new EmbAJAXStatic("</td><td>"),
+&Relay_enabled_status,
+new EmbAJAXStatic("</td><td>Timestamp:</td><td>"),
+&Current_time_status,
+new EmbAJAXStatic("</td></tr></table>"),
+&Restart_button,
+new EmbAJAXStatic("</center>"),
+  new EmbAJAXStatic( // Hides "mode 0 from the selection radio."
     "    <script>"
     // Hide the element with ID 'mode0'
     "    document.getElementById('mode0').style.display = 'none';"
@@ -436,31 +432,25 @@ void Initialize_UI(){
 
 }
 
-bool First_update = 0; 
+
 
 void updateUI() {
 
-  if (First_update == 0){
-    
-    Serial.println("Setting up webpage with presets.");
 
-    First_update = 1;
 
-    // Update Selection to match saved value.
-    Radio_mode.selectOption(G_CurrentMode);
-
-    // Display current schedule
-    for (int i = 0; i < 24; i++) {  // Update UI for current schedule
-    Set_schedule[i].setValue(G_Timer_Schedule[i] ? "✔️" : "❌");
-  }
-}
 
   // update time UI element with current timestring. 
-  Current_time_status.setValue(G_DateSting);
+  Current_time_status.setValue(G_DateString);
 
   // Automatic Display Control
   hours_contents.setVisible(G_CurrentMode == 3); 
 
+  Relay_enabled_status.setValue(
+  digitalRead(G_Relay_Pin)
+    ? "<span style=\"background-color:green;;padding:2px 8px;\">Relay Status: Enabled</span>"
+    : "<span style=\"background-color:red;padding:2px 8px;\">Relay Status: Disabled</span>",
+  true);
+  
 
   // Save schedule on button push.
   if (m_button_schedule_Set.status() == EmbAJAXMomentaryButton::Pressed) {
@@ -556,9 +546,27 @@ void timeremaining(){
   sprintf(formattedTime_remaining, "%02lu:%02lu:%02lu", hours_remaining, minutes_remaining, seconds_remaining);
 }
 
+bool First_update = 0; 
+
 void WebserverSubroutine(){ // Calling fuctions to handles webserver and Memory issues and other soft locks
 driver.loopHook(); // The webserver call's updateUI() in the background.
 // Serial.println("LoopHook");
+
+  if (First_update == 0){
+    
+    Serial.println("Setting up webpage with presets.");
+
+    First_update = 1;
+
+    // Update Selection to match saved value.
+    Radio_mode.selectOption(G_CurrentMode);
+
+    // Display current schedule
+    for (int i = 0; i < 24; i++) {  // Update UI for current schedule
+    Set_schedule[i].setValue(G_Timer_Schedule[i] ? "✔️" : "❌");
+    }
+  }
+
 } 
 
 void Mode_1(){
@@ -595,4 +603,8 @@ void Mode_3(){
 void Mode_4(){
   status_Mode_submit.setValue("<br><h4>Current Mode: Delayed Timer</h4>", true);
   //Todo
+
+
+
+
 }
