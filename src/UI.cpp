@@ -407,7 +407,7 @@ MAKE_EmbAJAXPage(
   new EmbAJAXStatic("<br><h2>"),
   &Remaining_Timer,
   new EmbAJAXStatic("</h2></center>"),
-  
+
   // Page Footer
   new EmbAJAXStatic("<br><hr><center><table><tr><td>Connection status:</td><td text-align=\"Right\">"),
   new EmbAJAXConnectionIndicator(),
@@ -437,17 +437,34 @@ void Initialize_UI(){
 }
 
 bool First_update = 0; 
+
 void updateUI() {
 
-  // update time UI element
+  if (First_update == 0){
+    
+    Serial.println("Setting up webpage with presets.");
+
+    First_update = 1;
+
+    // Update Selection to match saved value.
+    Radio_mode.selectOption(G_CurrentMode);
+
+    // Display current schedule
+    for (int i = 0; i < 24; i++) {  // Update UI for current schedule
+    Set_schedule[i].setValue(G_Timer_Schedule[i] ? "✔️" : "❌");
+  }
+}
+
+  // update time UI element with current timestring. 
   Current_time_status.setValue(G_DateSting);
 
   // Automatic Display Control
-
   hours_contents.setVisible(G_CurrentMode == 3); 
 
- if (m_button_schedule_Set.status() == EmbAJAXMomentaryButton::Pressed || First_update == 0) {
-First_update = 1;
+
+  // Save schedule on button push.
+  if (m_button_schedule_Set.status() == EmbAJAXMomentaryButton::Pressed) {
+
 
     Serial.println("Schedule submitted");
 
@@ -465,9 +482,7 @@ First_update = 1;
     for (int i = 0; i < 24; i++) {  // Update UI for current schedule
     Set_schedule[i].setValue(G_Timer_Schedule[i] ? "✔️" : "❌");
     }
-    }
-  
-  
+  }
   
   
   //Subpage - Timer Display

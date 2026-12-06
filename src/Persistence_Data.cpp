@@ -99,24 +99,23 @@ bool SaveValue_Int(const char* Key,int Data) { // Store Char array to NVM
   return true;
 }
 
-bool LoadValue_Int(const char* Key,int Data) { // Retrieve Char array to NVM
-  preferences.begin("ProgramData", true);  // Open namespace "schedule" (read-only)
+bool LoadValue_Int(const char* Key, int &Data) {
+  preferences.begin("ProgramData", true);
   if (preferences.isKey(Key)) {
-    // Load schedule array from flash memory
-    preferences.getInt(Key, Data);
-    Serial.print("Key pair found and restored: ");  
-    Serial.print(Key);  
-    Serial.print(" : ");  
-    Serial.println(Data);  // Keep commented to prevent leaking password on boot.
+    Data = preferences.getInt(Key, Data);   // assign the result back
+    Serial.print("Key pair found and restored: ");
+    Serial.print(Key);
+    Serial.print(" : ");
+    Serial.println(Data);
   } else {
     Serial.print("Failed to load key ( ");
     Serial.print(Key);
     Serial.println(" ) from EEPROM, key missing\n");
-    preferences.end();  // Close namespace
+    preferences.end();
     return false;
   }
-preferences.end();  // Close namespace
-return true;
+  preferences.end();
+  return true;
 }
 
 
