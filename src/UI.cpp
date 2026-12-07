@@ -536,6 +536,7 @@ bool First_update = 0;
 
 void WebserverSubroutine(){ // Calling fuctions to handles webserver and Memory issues and other soft locks
 driver.loopHook(); // The webserver call's updateUI() in the background.
+updateUI();
 // Serial.println("LoopHook");
 
   if (First_update == 0){
