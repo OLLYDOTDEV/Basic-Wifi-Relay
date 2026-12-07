@@ -1,19 +1,13 @@
 #include "UI.h"
 #include "Globals.h"
 #include "HardwareSerial.h"
+#include "esp32-hal.h"
 
 int currentMinutes = 0;
 
 // EmbAJAXOutputDriver driver(&server); // Dont use, as this version of the web server is broken on ESP32 hardware. Replaced by custom driver for this project. Otherwise there is a Async version that exists.
 EmbAJAXOutputDriverWebServerClass server(80);
 BufferedOutputDriver driver(&server);
-long int starttime = 0;
-int currenttime = 0;
-int timepassed = 0;
-int timerduration = 0;
-
-
-bool relay_status = 0;
 
 #define BUFLEN 10
 // Radio selector for mode select
@@ -432,7 +426,9 @@ void Initialize_UI(){
 
 }
 
-
+long int starttime = 0;
+int timerduration = 0; 
+int Timerdisable_Time;
 
 void updateUI() {
 
@@ -445,6 +441,7 @@ void updateUI() {
   // Automatic Display Control
   hours_contents.setVisible(G_CurrentMode == 3); 
 
+  // Relay output pin status feedback 
   Relay_enabled_status.setValue(
   digitalRead(G_Relay_Pin)
     ? "<span style=\"background-color:green;;padding:2px 8px;\">Relay Status: Enabled</span>"
@@ -454,7 +451,6 @@ void updateUI() {
 
   // Save schedule on button push.
   if (m_button_schedule_Set.status() == EmbAJAXMomentaryButton::Pressed) {
-
 
     Serial.println("Schedule submitted");
 
@@ -502,19 +498,22 @@ void updateUI() {
         timerduration = 360 * 60000;
         break;
       case 5:
-        timerduration = 720 * 60000;  // Not used yet
+        timerduration = 720 * 60000;  // Not used 
         break;
       case 6:
-        timerduration = 0 * 60000;  // Not used yet
+        timerduration = 0 * 60000;  // Not used
         break;
       default:
         Serial.println("Error Invalid Timer duration ");
         break;
     }
-    Serial.print("Selected Timer duration: ");
-    Serial.println(timerduration);
 
     starttime = millis();  // Save the time when the button was pushed
+
+    Serial.print("Selected Timer duration: ");
+    Serial.println(timerduration);
+    Timerdisable_Time = timerduration + starttime;
+
   }
 
 
@@ -531,19 +530,6 @@ void updateUI() {
   Serial.println("Web Interface requested MCU reboot");
   ESP.restart();
  }
-}
-
-
-
-
-void timeremaining(){
-  unsigned long seconds_remaining = timerduration / 1000;
-  unsigned long minutes_remaining = seconds_remaining / 60;
-  unsigned long hours_remaining = minutes_remaining / 60;
-  seconds_remaining = seconds_remaining % 60;
-  minutes_remaining = minutes_remaining % 60;
-  char formattedTime_remaining[14] = " ";  // HH:MM:SS\0
-  sprintf(formattedTime_remaining, "%02lu:%02lu:%02lu", hours_remaining, minutes_remaining, seconds_remaining);
 }
 
 bool First_update = 0; 
@@ -591,59 +577,42 @@ void Mode_2(){
 }
 
 void Mode_3(){
-      status_Mode_submit.setValue("<br><h4>Current Mode: Automatic schedule</h4>", true);
-  timerduration = 0;  // reset timer
-  if (G_Timer_Schedule[G_TimeHours]) {
-    PinMode_Function(G_Relay_Pin, HIGH);  // Turn relay ON
-  } else {
-    PinMode_Function(G_Relay_Pin, LOW);  // Turn relay OFF
-  }
+  status_Mode_submit.setValue("<br><h4>Current Mode: Automatic schedule</h4>", true);
+  G_lastmode = G_CurrentMode;
+  PinMode_Function(G_Relay_Pin, G_Timer_Schedule[G_TimeHours] ? HIGH : LOW);
 }
+
+
+int timepassed = 0;  
+int currenttime = 0;
+char formattedTime_remaining[12];  // HH:MM:SS\0
 
 void Mode_4(){
   status_Mode_submit.setValue("<br><h4>Current Mode: Delayed Timer</h4>", true);
-  //Todo
+  
+  currenttime = millis();
+  int Remaining_Time = Timerdisable_Time - currenttime;
+  
 
-  if (G_lastmode != G_CurrentMode) {  // execute code only once on mode switch
-    G_lastmode = G_CurrentMode;
-    Serial.print("Selected mode: ");
-    Serial.println(G_CurrentMode);
-    PinMode_Function(G_Relay_Pin, HIGH);
-  }
+  unsigned long seconds_remaining = (Remaining_Time) / 1000;
+  unsigned long minutes_remaining = seconds_remaining / 60;
+  unsigned long hours_remaining = minutes_remaining / 60;
+  seconds_remaining = seconds_remaining % 60;
+  minutes_remaining = minutes_remaining % 60;
 
-    currenttime = millis();
-    timepassed = currenttime - starttime;
+if (Remaining_Time > 0){
 
+   PinMode_Function(G_Relay_Pin,HIGH); 
 
+      sprintf(formattedTime_remaining, "%02lu:%02lu:%02lu", hours_remaining, minutes_remaining, seconds_remaining);
+  Remaining_Timer.setValue(strncpy(formattedTime_remaining,formattedTime_remaining,BUFLEN),true);
+  
+}else{ //Timer active
 
-    char formattedTime_remaining[9] = " ";
-    Remaining_Timer.setValue(formattedTime_remaining);
+    PinMode_Function(G_Relay_Pin,LOW);   
 
-    Remaining_Timer.setValue((const char*) formattedTime_remaining);
+    Remaining_Timer.setValue("No Timer");
 
-    Remaining_Timer.setValue(formattedTime_remaining);
-    Remaining_Timer.setValue(strncpy(formattedTime_remaining,formattedTime_remaining,BUFLEN),true);
+}
 
-
-    if (timepassed >= 1000 && timerduration != 0) {
-      starttime = millis();
-      Serial.print("Remaining duration: ");
-      Serial.println(formattedTime_remaining);
-
-
-      if (timerduration < 1000) {
-
-        timerduration = 0;  // provent int overflow
-      } else {
-        timerduration = timerduration - 1000;  // decress timer by 1 second
-      }
-    }
-
-    if (timerduration == 0) {
-      PinMode_Function(G_Relay_Pin, LOW);
-      Remaining_Timer.setValue("No Timer");
-
-    } else {
-      PinMode_Function(G_Relay_Pin, HIGH);
-    }
 }
