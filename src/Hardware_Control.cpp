@@ -1,4 +1,5 @@
 #include "Hardware_Control.h"
+#include "Globals.h"
 #include "HardwareSerial.h"
 #include <algorithm>
 
@@ -30,11 +31,11 @@ void PinMode_Function(int pin, bool state) {
 }
 
 
-void TimedRestart(int Hour, int Minutes){
-  if (Hour == 11 && Minutes == 59) {  // reboot at 11:59 am
+void TimedRestart(){
+  if (G_TimeHours == 11 && G_TimeMinutes == 59) {  // reboot at 11:59 am
     //pinMode_function(relayPin, LOW);
     Serial.println("Automatic Reboot in 60 seconds");
-    delay(1200000);  // ensure wont reboot twice in the same minute
+    delay(1000*60);  // ensure wont reboot twice in the same minute
     ESP.restart();   //
   }
 }

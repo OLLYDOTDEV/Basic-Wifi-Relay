@@ -33,28 +33,19 @@ void loop() {
 
   // Check the webserver is still working and also helps to save CPU cycles
   // if (G_TimeMinutes == 40) {
-  //   WebServerTest();
-  //   checkWiFi();
+
   // }
 
-  // if (WebErrorCount == 1 and millis() == 60000) {
-  //   ESP.restart();
-  // }
+
+
 
 
   if (millis() - seconds >= 1000 ) {
-    Serial.println(seconds);
     seconds = millis();
-    Serial.println("Status ok\n");
-
+    Serial.println("Timestamp: ");
+    Serial.println(seconds);
+    Serial.println();
   }
-
-// WebErrorCount = WebServerTest(WebErrorCount);
-
-// Network connection
-
-// Set current time
-
 
 timestring(G_DateString);
 
@@ -64,9 +55,6 @@ G_TimeSeconds = GetSeconds();
 
 
 // checkWiFi(); // 
-
-TimedRestart(G_TimeHours, G_TimeMinutes);
-
 
 // Relay control
 
@@ -89,6 +77,9 @@ TimedRestart(G_TimeHours, G_TimeMinutes);
 
 
 
+
+
+// TimedRestart(); Only enable if MCU softlocks.
 
 yield();
 

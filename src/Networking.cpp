@@ -4,7 +4,7 @@
 
 // New Zealand Daylight Saving Time rules
 TimeChangeRule nzDst = { "NZDT", Last, Sun, Sep, 2, 780 };  // Daylight time = UTC + 13 hours
-TimeChangeRule nzStd = { "NZST", Last, Sun, Apr, 3, 720 };  // Standard time = UTC + 12 hours
+TimeChangeRule nzStd = { "NZST", First, Sun, Apr, 3, 720 };  // Standard time = UTC + 12 hours
 Timezone TZ_NZ(nzDst, nzStd);
 
 // Wifi UDP variables
@@ -47,26 +47,30 @@ void Initalize_ExistingNetwork() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_Password);  // Connect to WiFi
   WiFi.setSleep(false);
-  while (WiFi.status() != WL_CONNECTED) {
+  int Connection_loop = 0;
+  while (WiFi.status() != WL_CONNECTED && Connection_loop <= 10) {
+    Connection_loop++;
+    Serial.println(Connection_loop);
     Serial.println(".");
-    // WiFi.printDiag(Serial); // Debug connection issues
     delay(1000);
     Serial.println();
+    
   }
 
-wifi_power_t p = WiFi.getTxPower();
-Serial.print("TX power: ");
-Serial.print((int)p / 4.0);   // enum value is in units of 0.25 dBm
-Serial.println(" dBm");
-
+  wifi_power_t p = WiFi.getTxPower();
+  Serial.print("TX power: ");
+  Serial.print((int)p / 4.0);   // enum value is in units of 0.25 dBm
+  Serial.println(" dBm");
 
   Serial.println("WiFi connected");
   Serial.print("Signal strength: ");
   Serial.print(WiFi.RSSI());
   Serial.println(" dBm");
-  Serial.print("ESP32 IP Address: ");
+  Serial.print("ESP32 IP Address:     ");
   Serial.println(WiFi.localIP());  // Print the IP address to Serial Monitor
   Serial.println("WiFi status: " + String(WiFi.status()) + "\n");
+  // WiFi.printDiag(Serial); // Debug connection issues
+
   Serial.println("Starting UDP");
   Udp.begin(UDP_LOCAL_PORT);
   Serial.print("Local port: ");
@@ -74,9 +78,7 @@ Serial.println(" dBm");
   Serial.println("Waiting for sync");
   setSyncProvider(getNtpTime);
   Serial.println(timeStatus() == timeSet ? "Synced\n" : "NTP sync failed, will retry\n");
-  //setSyncInterval(86400);
   setSyncInterval(21600);
-  delay(5000);
 }
 
 void checkWiFi() {
@@ -96,12 +98,13 @@ void checkWiFi() {
       Serial.print(".");
     }
 
-    Serial.println("\nReconnected to WiFi");
+  Serial.println("\nReconnected to WiFi");
+  wifi_power_t p = WiFi.getTxPower();
+  Serial.print("TX power: ");
+  Serial.print((int)p / 4.0);   // enum value is in units of 0.25 dBm
+  Serial.println(" dBm");
   }
-wifi_power_t p = WiFi.getTxPower();
-Serial.print("TX power: ");
-Serial.print((int)p / 4.0);   // enum value is in units of 0.25 dBm
-Serial.println(" dBm");
+
 }
 
 int WebServerTest(int WebErrorCount) {

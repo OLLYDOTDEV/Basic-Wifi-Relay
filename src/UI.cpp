@@ -468,6 +468,7 @@ void updateUI() {
     for (int i = 0; i < 24; i++) {  // Update UI for current schedule
     Set_schedule[i].setValue(G_Timer_Schedule[i] ? "✔️" : "❌");
     }
+  delay(1000);  // Lazy button debounce
   }
   
   

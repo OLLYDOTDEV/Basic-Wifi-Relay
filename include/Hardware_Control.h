@@ -5,6 +5,6 @@
 
 void Initalize_Hardware(int RelayPin);
 void PinMode_Function(int pin, bool state);
-void TimedRestart(int CurrentMode, int currentMinutes);
+void TimedRestart();
 void HeartBeat(int HeartBeat,char* date_strd);
 void GetInput(const char* InputMsg,char* Array); 
